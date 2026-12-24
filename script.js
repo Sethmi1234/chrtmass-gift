@@ -41,7 +41,28 @@
   };
 
   // --------------------------------------------------------------------------
-  // 2. SCREEN SWITCHING (ONE SCREEN AT A TIME WITH SMOOTH FADE)
+  // 2. MOBILE VIEWPORT HEIGHT SYNC (HANDLES IPHONE/ANDROID BROWSER BARS)
+  // --------------------------------------------------------------------------
+  function syncViewportHeight() {
+    const visibleHeight = window.visualViewport
+      ? window.visualViewport.height
+      : window.innerHeight;
+    document.documentElement.style.setProperty("--app-height", Math.round(visibleHeight) + "px");
+  }
+
+  function setupViewportSync() {
+    syncViewportHeight();
+    window.addEventListener("resize", syncViewportHeight);
+    window.addEventListener("orientationchange", function () {
+      schedule(syncViewportHeight, 150);
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewportHeight);
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 3. SCREEN SWITCHING (ONE SCREEN AT A TIME WITH SMOOTH FADE)
   // --------------------------------------------------------------------------
   function showScreen(screenId) {
     const screens = document.querySelectorAll(".screen");
@@ -739,6 +760,7 @@
   // 12. BOOT EVERYTHING ONCE THE DOM IS READY
   // --------------------------------------------------------------------------
   function init() {
+    setupViewportSync();
     populateConfigText();
     musicEngine.prepareAudio();
     initSnow();

@@ -45,13 +45,18 @@ html,
 body {
   width: 100%;
   height: 100%;
+  height: var(--app-height, 100dvh);
   overflow: hidden;
   overscroll-behavior: none;
   background: radial-gradient(circle at 50% 22%, var(--sky-glow) 0%, var(--sky-mid) 36%, var(--sky-deep) 70%, var(--sky-zenith) 100%);
   color: var(--cream);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
   user-select: none;
+  -webkit-user-select: none;
 }
 
 /* ----------------------------------------------------------------------------
@@ -232,6 +237,7 @@ body {
   width: 100%;
   height: 100vh;
   height: 100dvh;
+  height: var(--app-height, 100dvh);
   overflow: hidden;
 }
 
@@ -241,7 +247,10 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: calc(32px + env(safe-area-inset-top, 0px)) 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  padding:
+    calc(clamp(28px, 5vh, 42px) + env(safe-area-inset-top, 0px))
+    clamp(14px, 4.5vw, 22px)
+    calc(clamp(16px, 3vh, 26px) + env(safe-area-inset-bottom, 0px));
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -261,14 +270,14 @@ body {
 
 .screen-inner {
   width: 100%;
-  max-width: 390px;
+  max-width: 400px;
   max-height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 12px;
+  gap: clamp(8px, 1.8vh, 14px);
 }
 
 /* ----------------------------------------------------------------------------
@@ -299,8 +308,8 @@ body {
 .glass-card {
   position: relative;
   width: 100%;
-  padding: 24px 20px;
-  border-radius: 26px;
+  padding: clamp(18px, 3.2vh, 26px) clamp(15px, 4.8vw, 22px);
+  border-radius: 24px;
   background: linear-gradient(160deg, rgba(16, 33, 76, 0.74) 0%, rgba(8, 17, 44, 0.82) 100%);
   border: 1px solid var(--glass-border);
   box-shadow:
@@ -325,10 +334,11 @@ body {
 
 .headline-romantic {
   font-family: var(--font-display);
-  font-size: clamp(1.16rem, 4.9vw, 1.38rem);
+  font-size: clamp(1.06rem, 4.6vw, 1.36rem);
   font-weight: 600;
-  line-height: 1.48;
+  line-height: 1.46;
   letter-spacing: -0.005em;
+  text-wrap: balance;
   color: var(--cream);
   text-shadow: 0 2px 14px rgba(255, 224, 145, 0.18);
 }
@@ -337,15 +347,16 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 50px;
-  padding: 13px 28px;
+  min-height: 48px;
+  padding: 12px clamp(20px, 6vw, 28px);
   border-radius: 999px;
   font-family: var(--font-body);
-  font-size: 1.02rem;
+  font-size: clamp(0.95rem, 4vw, 1.04rem);
   font-weight: 800;
   letter-spacing: 0.02em;
   cursor: pointer;
   border: none;
+  max-width: 100%;
   touch-action: manipulation;
   transition:
     transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
@@ -384,7 +395,7 @@ body {
 }
 
 .btn-wide {
-  min-width: 210px;
+  min-width: min(100%, 210px);
   min-height: 52px;
 }
 
@@ -393,8 +404,8 @@ body {
    ---------------------------------------------------------------------------- */
 
 .ornament-emblem {
-  width: 72px;
-  height: 72px;
+  width: clamp(54px, 11vh, 74px);
+  height: clamp(54px, 11vh, 74px);
   filter: drop-shadow(0 6px 16px rgba(214, 34, 65, 0.42));
   animation: ornamentSway 4.2s ease-in-out infinite;
 }
@@ -453,37 +464,37 @@ body {
 
 /* Progressive growth of the "Yes" button after each "No" tap */
 .btn-yes.yes-stage-0 {
-  min-width: 126px;
+  min-width: clamp(104px, 32vw, 128px);
 }
 
 .btn-yes.yes-stage-1 {
-  font-size: 1.15rem;
-  padding: 15px 38px;
-  min-height: 56px;
+  font-size: clamp(1.06rem, 4.4vw, 1.18rem);
+  padding: 14px clamp(30px, 9vw, 40px);
+  min-height: 54px;
   box-shadow:
     0 12px 28px rgba(214, 34, 65, 0.56),
     0 0 28px rgba(243, 200, 98, 0.36);
 }
 
 .btn-yes.yes-stage-2 {
-  font-size: 1.3rem;
-  padding: 17px 48px;
-  min-height: 62px;
+  font-size: clamp(1.16rem, 4.9vw, 1.32rem);
+  padding: 15px clamp(36px, 11vw, 48px);
+  min-height: 58px;
   box-shadow:
     0 14px 32px rgba(214, 34, 65, 0.64),
     0 0 34px rgba(243, 200, 98, 0.45);
 }
 
 .btn-yes.yes-stage-3 {
-  font-size: 1.44rem;
-  padding: 18px 54px;
-  min-height: 66px;
+  font-size: clamp(1.24rem, 5.2vw, 1.44rem);
+  padding: 16px clamp(40px, 12vw, 54px);
+  min-height: 62px;
   width: min(100%, 265px);
   animation: yesHeartbeat 1.8s ease-in-out infinite;
 }
 
 .btn-no {
-  min-width: 106px;
+  min-width: clamp(92px, 28vw, 108px);
 }
 
 .btn-no.shrink-1 {
@@ -512,8 +523,8 @@ body {
 
 .gift-box-trigger {
   position: relative;
-  width: 230px;
-  height: 230px;
+  width: clamp(176px, min(56vw, 34vh), 234px);
+  height: clamp(176px, min(56vw, 34vh), 234px);
   background: none;
   border: none;
   cursor: pointer;
@@ -526,8 +537,8 @@ body {
 
 .gift-halo {
   position: absolute;
-  width: 205px;
-  height: 205px;
+  width: 90%;
+  height: 90%;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(243, 200, 98, 0.36) 0%, rgba(214, 34, 65, 0.16) 48%, transparent 72%);
   animation: haloPulse 2.6s ease-in-out infinite;
@@ -536,8 +547,8 @@ body {
 .gift-box-svg {
   position: relative;
   z-index: 2;
-  width: 214px;
-  height: 214px;
+  width: 92%;
+  height: 92%;
   overflow: visible;
   transform-origin: 50% 82%;
   animation: giftBoxShake 2.2s ease-in-out infinite;
@@ -977,7 +988,7 @@ body {
 
 .mystery-card {
   position: relative;
-  height: clamp(134px, 21.5vh, 158px);
+  height: clamp(114px, 20vh, 158px);
   background: none;
   border: none;
   padding: 0;
@@ -1089,15 +1100,16 @@ body {
 }
 
 .activity-icon {
-  font-size: 1.7rem;
+  font-size: clamp(1.38rem, 4.8vw, 1.72rem);
   line-height: 1;
 }
 
 .activity-text {
-  font-size: 0.84rem;
+  font-size: clamp(0.74rem, 3.4vw, 0.86rem);
   font-weight: 700;
-  line-height: 1.28;
+  line-height: 1.26;
   color: var(--cream);
+  text-wrap: balance;
 }
 
 /* Golden glow highlight on his chosen card */
@@ -1142,12 +1154,13 @@ body {
 }
 
 .cards-status.teaser-highlight {
-  padding: 8px 16px;
+  padding: 8px 14px;
   border-radius: 999px;
   background: rgba(243, 200, 98, 0.16);
   border: 1px solid rgba(243, 200, 98, 0.5);
   color: var(--gold-pale);
-  font-size: 0.96rem;
+  font-size: clamp(0.78rem, 3.6vw, 0.96rem);
+  text-wrap: balance;
   box-shadow: 0 0 22px rgba(243, 200, 98, 0.25);
   animation: lyricPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1164,9 +1177,10 @@ body {
 .chosen-gift-card {
   position: relative;
   width: 100%;
-  min-height: min(76dvh, 490px);
-  padding: 28px 22px;
-  border-radius: 30px;
+  min-height: min(74dvh, 490px);
+  max-height: 100%;
+  padding: clamp(20px, 3.6vh, 30px) clamp(16px, 5vw, 24px);
+  border-radius: 28px;
   background:
     radial-gradient(circle at 50% 20%, rgba(196, 26, 56, 0.88) 0%, rgba(72, 15, 44, 0.92) 55%, rgba(11, 22, 56, 0.95) 100%);
   border: 2px solid rgba(255, 232, 166, 0.72);
@@ -1178,7 +1192,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: clamp(12px, 2.4vh, 18px);
 }
 
 .screen.active .chosen-gift-card {
@@ -1231,8 +1245,8 @@ body {
 }
 
 .ending-emblem {
-  width: 68px;
-  height: 62px;
+  width: clamp(50px, 9.5vh, 68px);
+  height: clamp(46px, 8.8vh, 62px);
   filter: drop-shadow(0 0 20px rgba(230, 50, 82, 0.55));
   animation: yesHeartbeat 2.4s ease-in-out infinite;
 }
@@ -1246,29 +1260,30 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding: 26px 20px;
+  gap: clamp(11px, 2.2vh, 16px);
+  padding: clamp(18px, 3.2vh, 26px) clamp(15px, 4.5vw, 20px);
 }
 
 .ending-headline {
   font-family: var(--font-display);
-  font-size: clamp(1.2rem, 5.1vw, 1.44rem);
+  font-size: clamp(1.1rem, 4.8vw, 1.44rem);
   font-weight: 600;
-  line-height: 1.44;
+  line-height: 1.42;
+  text-wrap: balance;
   color: var(--cream);
   text-shadow: 0 2px 16px rgba(255, 224, 145, 0.24);
 }
 
 .ending-signoff {
   font-family: var(--font-display);
-  font-size: clamp(1.04rem, 4.5vw, 1.2rem);
+  font-size: clamp(0.98rem, 4.3vw, 1.2rem);
   font-weight: 600;
   color: var(--gold-pale);
 }
 
 .ending-keepsake {
   width: 100%;
-  padding: 12px 14px;
+  padding: clamp(10px, 1.8vh, 13px) 12px;
   border-radius: 16px;
   background: rgba(204, 29, 59, 0.22);
   border: 1px solid rgba(243, 200, 98, 0.45);
@@ -1278,7 +1293,7 @@ body {
 }
 
 .keepsake-label {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1286,21 +1301,23 @@ body {
 }
 
 .keepsake-activity {
-  font-size: 0.96rem;
+  font-size: clamp(0.86rem, 3.8vw, 0.98rem);
   font-weight: 800;
   color: var(--cream);
+  text-wrap: balance;
 }
 
 .ending-screenshot-pill {
   width: 100%;
-  padding: 11px 12px;
+  padding: 10px 12px;
   border-radius: 999px;
   background: rgba(243, 200, 98, 0.14);
   border: 1px solid rgba(243, 200, 98, 0.42);
   color: var(--gold-pale);
-  font-size: clamp(0.76rem, 3.35vw, 0.86rem);
+  font-size: clamp(0.75rem, 3.3vw, 0.86rem);
   font-weight: 700;
-  white-space: nowrap;
+  line-height: 1.3;
+  text-wrap: balance;
 }
 
 /* ----------------------------------------------------------------------------
@@ -1400,41 +1417,88 @@ body {
   100% { opacity: 1; transform: scale(1); }
 }
 
-/* Extra-tight safety scaling for very short phone viewports (<= 620px height) */
+/* Compact phone heights (e.g., iPhone SE / Android Chrome with address bars open) */
 @media (max-height: 620px) {
-  .ornament-emblem,
   .star-emblem {
-    width: 56px;
-    height: 56px;
+    width: 54px;
+    height: 54px;
   }
 
-  .gift-box-trigger {
-    width: 196px;
-    height: 196px;
+  .cats-stage {
+    padding-top: 16px;
   }
 
-  .gift-box-svg {
-    width: 184px;
-    height: 184px;
+  .cat-unit {
+    max-width: 106px;
   }
 
-  .glass-card {
-    padding: 18px 16px;
+  .cat-center {
+    max-width: 122px;
+  }
+
+  .open-box-rim {
+    height: 36px;
+  }
+
+  .lyrics-card {
+    padding: 12px 14px 11px;
+    gap: 8px;
+  }
+
+  .secret-lines {
+    gap: 11px;
+  }
+
+  .cards-grid {
+    gap: 10px;
   }
 
   .mystery-card {
-    height: 122px;
+    height: clamp(106px, 19vh, 126px);
   }
 
-  .chosen-gift-card {
-    min-height: 70dvh;
-    padding: 20px 18px;
-    gap: 12px;
+  .cards-status-slot {
+    min-height: 36px;
   }
 
   .hisgift-icon-ring {
-    width: 72px;
-    height: 72px;
-    font-size: 2.2rem;
+    width: 68px;
+    height: 68px;
+    font-size: 2.1rem;
+  }
+}
+
+/* Very narrow phones (320px - 355px width) */
+@media (max-width: 355px) {
+  .eyebrow-pill {
+    font-size: 0.66rem;
+    padding: 4px 11px;
+  }
+
+  .card-number {
+    font-size: 2rem;
+  }
+
+  .card-face {
+    padding: 9px 7px;
+  }
+
+  .picked-badge {
+    font-size: 0.58rem;
+  }
+}
+
+/* Landscape phone fallback so nothing can ever get cut off if rotated sideways */
+@media (max-height: 490px) {
+  .screen {
+    overflow-y: auto;
+    align-items: flex-start;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .screen-inner {
+    margin: auto;
+    max-height: none;
+    padding-bottom: 12px;
   }
 }
