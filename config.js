@@ -35,15 +35,20 @@ const CONFIG = {
     soundHint: "Turn your sound on for a tiny concert",
   },
 
-  // Screen 3: Singing Cats (first half of Jingle Bells chorus, ~11.5 seconds)
+  // Screen 3: Singing Cats (plays real Jingle Bells song audio, ~11 seconds)
+  // Want a different song or vocal cover? Replace audio/jingle-bells.mp3
+  // (or change audioSrc, audioStartSec, and audioDurationSec below).
   SINGING_CATS: {
     title: "A Little Christmas Song for You",
-    // Each lyric line shows at its startBeat (tempo is 170 BPM)
+    audioSrc: "audio/jingle-bells.mp3",
+    audioStartSec: 0,
+    audioDurationSec: 11.1,
+    // Each lyric line shows at its startSec (in seconds from the start of the clip)
     lyrics: [
-      { startBeat: 0, text: "Jingle bells, jingle bells," },
-      { startBeat: 8, text: "Jingle all the way!" },
-      { startBeat: 16, text: "Oh, what fun it is to ride" },
-      { startBeat: 24, text: "In a one-horse open sleigh! 🛷" },
+      { startSec: 0.0, text: "Jingle bells, jingle bells," },
+      { startSec: 2.8, text: "Jingle all the way!" },
+      { startSec: 5.5, text: "Oh, what fun it is to ride" },
+      { startSec: 8.3, text: "In a one-horse open sleigh! 🛷" },
     ],
   },
 

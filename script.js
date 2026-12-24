@@ -280,281 +280,110 @@
   })();
 
   // --------------------------------------------------------------------------
-  // 5. WEB AUDIO API — JINGLE BELLS (FIRST HALF OF CHORUS, ~11.3 SECONDS)
-  //    Soft acoustic guitar strums + cute cat meow voices.
-  //    Started directly from the gift box tap so it works reliably on iPhone!
+  // 5. REAL JINGLE BELLS AUDIO PLAYER (WITH LYRICS & MOUTH SYNC)
+  //    Plays the real MP3 recording from CONFIG.SINGING_CATS.audioSrc.
+  //    Started directly from the Gift Box tap so it works reliably on iPhone!
   // --------------------------------------------------------------------------
   const musicEngine = (function () {
-    let audioCtx = null;
-
-    // Musical note frequencies in Hz
-    const NOTE = {
-      G2: 98.0,
-      B2: 123.47,
-      C3: 130.81,
-      D3: 146.83,
-      E3: 164.81,
-      F3: 174.61,
-      G3: 196.0,
-      A3: 220.0,
-      B3: 246.94,
-      C4: 261.63,
-      D4: 293.66,
-      E4: 329.63,
-      F4: 349.23,
-      G4: 392.0,
-      C5: 523.25,
-      D5: 587.33,
-      E5: 659.25,
-      F5: 698.46,
-      G5: 783.99,
-    };
-
-    // Tempo: 170 BPM => 1 beat = 0.3529s => 32 beats = ~11.3 seconds
-    const BPM = 170;
-    const BEAT = 60 / BPM;
-
-    // First half of Jingle Bells chorus with a warm resolved C-major ending
-    // (beat = start time in beats, dur = note length in beats)
-    const MELODY = [
-      // "Jingle bells, jingle bells,"
-      { beat: 0, dur: 0.85, freq: NOTE.E5 },
-      { beat: 1, dur: 0.85, freq: NOTE.E5 },
-      { beat: 2, dur: 1.75, freq: NOTE.E5 },
-      { beat: 4, dur: 0.85, freq: NOTE.E5 },
-      { beat: 5, dur: 0.85, freq: NOTE.E5 },
-      { beat: 6, dur: 1.75, freq: NOTE.E5 },
-      // "Jingle all the way!"
-      { beat: 8, dur: 0.85, freq: NOTE.E5 },
-      { beat: 9, dur: 0.85, freq: NOTE.G5 },
-      { beat: 10, dur: 1.35, freq: NOTE.C5 },
-      { beat: 11.5, dur: 0.45, freq: NOTE.D5 },
-      { beat: 12, dur: 3.3, freq: NOTE.E5 },
-      // "Oh, what fun it is to ride"
-      { beat: 16, dur: 0.85, freq: NOTE.F5 },
-      { beat: 17, dur: 0.85, freq: NOTE.F5 },
-      { beat: 18, dur: 1.35, freq: NOTE.F5 },
-      { beat: 19.5, dur: 0.45, freq: NOTE.F5 },
-      { beat: 20, dur: 0.85, freq: NOTE.F5 },
-      { beat: 21, dur: 0.85, freq: NOTE.E5 },
-      { beat: 22, dur: 0.85, freq: NOTE.E5 },
-      { beat: 23, dur: 0.42, freq: NOTE.E5 },
-      { beat: 23.5, dur: 0.42, freq: NOTE.E5 },
-      // "In a one-horse open sleigh!"
-      { beat: 24, dur: 0.85, freq: NOTE.G5 },
-      { beat: 25, dur: 0.85, freq: NOTE.G5 },
-      { beat: 26, dur: 0.85, freq: NOTE.F5 },
-      { beat: 27, dur: 0.85, freq: NOTE.D5 },
-      { beat: 28, dur: 3.3, freq: NOTE.C5, harmony: [NOTE.E5, NOTE.G5] },
+    // Rhythmic syllable pulses matching the 11.1s Jingle Bells chorus so the
+    // cats' mouths open and close cleanly in time with the real music.
+    const MOUTH_PULSES = [
+      // "Jingle bells, jingle bells," (0.0s - 2.8s)
+      { t: 0.05, d: 0.28 }, { t: 0.4, d: 0.28 }, { t: 0.75, d: 0.55 },
+      { t: 1.42, d: 0.28 }, { t: 1.77, d: 0.28 }, { t: 2.12, d: 0.55 },
+      // "Jingle all the way!" (2.8s - 5.5s)
+      { t: 2.82, d: 0.28 }, { t: 3.16, d: 0.28 }, { t: 3.52, d: 0.42 },
+      { t: 4.02, d: 0.2 },  { t: 4.28, d: 1.0 },
+      // "Oh, what fun it is to ride" (5.5s - 8.3s)
+      { t: 5.52, d: 0.28 }, { t: 5.87, d: 0.28 }, { t: 6.22, d: 0.42 },
+      { t: 6.72, d: 0.2 },  { t: 6.98, d: 0.28 }, { t: 7.33, d: 0.28 },
+      { t: 7.68, d: 0.28 }, { t: 8.0, d: 0.22 },
+      // "In a one-horse open sleigh!" (8.3s - 11.0s)
+      { t: 8.32, d: 0.28 }, { t: 8.67, d: 0.28 }, { t: 9.02, d: 0.28 },
+      { t: 9.37, d: 0.28 }, { t: 9.72, d: 1.1 },
     ];
 
-    // Soft acoustic guitar chord strums underneath the cats
-    const CHORDS = [
-      { beat: 0, notes: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], gain: 0.12 },
-      { beat: 2, notes: [NOTE.G3, NOTE.C4, NOTE.E4], gain: 0.09 },
-      { beat: 4, notes: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], gain: 0.12 },
-      { beat: 6, notes: [NOTE.G3, NOTE.C4, NOTE.E4], gain: 0.09 },
-      { beat: 8, notes: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], gain: 0.12 },
-      { beat: 10, notes: [NOTE.G3, NOTE.C4, NOTE.E4], gain: 0.09 },
-      { beat: 12, notes: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], gain: 0.12 },
-      { beat: 14, notes: [NOTE.G3, NOTE.B3, NOTE.D4], gain: 0.08 },
-      { beat: 16, notes: [NOTE.F3, NOTE.A3, NOTE.C4, NOTE.F4], gain: 0.12 },
-      { beat: 18, notes: [NOTE.A3, NOTE.C4, NOTE.F4], gain: 0.09 },
-      { beat: 20, notes: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4], gain: 0.12 },
-      { beat: 22, notes: [NOTE.G3, NOTE.C4, NOTE.E4], gain: 0.09 },
-      { beat: 24, notes: [NOTE.G2, NOTE.D3, NOTE.G3, NOTE.B3, NOTE.F4], gain: 0.12 },
-      { beat: 26, notes: [NOTE.G3, NOTE.B3, NOTE.D4, NOTE.F4], gain: 0.09 },
-      { beat: 28, notes: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4, NOTE.G4], gain: 0.14, slowStrum: true },
-    ];
-
-    // Play one soft acoustic guitar string pluck
-    function playGuitarString(ctx, dest, freq, startTime, duration, volume) {
-      const oscMain = ctx.createOscillator();
-      const oscOvertone = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter();
-      const env = ctx.createGain();
-
-      oscMain.type = "triangle";
-      oscMain.frequency.setValueAtTime(freq, startTime);
-
-      oscOvertone.type = "sine";
-      oscOvertone.frequency.setValueAtTime(freq * 2, startTime);
-
-      const overtoneGain = ctx.createGain();
-      overtoneGain.gain.setValueAtTime(0.24, startTime);
-
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(2200, startTime);
-      filter.frequency.exponentialRampToValueAtTime(520, startTime + Math.min(0.65, duration));
-
-      env.gain.setValueAtTime(0.0001, startTime);
-      env.gain.linearRampToValueAtTime(volume, startTime + 0.01);
-      env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-      oscMain.connect(filter);
-      oscOvertone.connect(overtoneGain);
-      overtoneGain.connect(filter);
-      filter.connect(env);
-      env.connect(dest);
-
-      oscMain.start(startTime);
-      oscOvertone.start(startTime);
-      oscMain.stop(startTime + duration + 0.04);
-      oscOvertone.stop(startTime + duration + 0.04);
+    function prepareAudio() {
+      const audioEl = document.getElementById("cats-audio");
+      if (!audioEl) return;
+      audioEl.src = CONFIG.SINGING_CATS.audioSrc;
+      audioEl.load();
     }
 
-    // Play a warm strummed guitar chord
-    function playGuitarChord(ctx, dest, chord, startTime) {
-      const strumSpacing = chord.slowStrum ? 0.036 : 0.018;
-      const sustain = chord.slowStrum ? 1.55 : 0.72;
-      const perStringVol = chord.gain / Math.sqrt(chord.notes.length);
-
-      chord.notes.forEach(function (freq, idx) {
-        playGuitarString(ctx, dest, freq, startTime + idx * strumSpacing, sustain, perStringVol);
-      });
-    }
-
-    // Play a cute cat meow-like singing note using a gliding vocal formant filter
-    function playMeowNote(ctx, dest, freq, startTime, duration, volume) {
-      const oscVoice = ctx.createOscillator();
-      const oscSoft = ctx.createOscillator();
-      const formant = ctx.createBiquadFilter();
-      const bodyWarmth = ctx.createBiquadFilter();
-      const voiceGain = ctx.createGain();
-      const softGain = ctx.createGain();
-      const env = ctx.createGain();
-
-      // Slight kitten-like upward pitch scoop at the start ("m-eow")
-      oscVoice.type = "sawtooth";
-      oscVoice.frequency.setValueAtTime(freq * 0.955, startTime);
-      oscVoice.frequency.exponentialRampToValueAtTime(freq, startTime + Math.min(0.06, duration * 0.25));
-      if (duration > 0.45) {
-        // Tiny playful droop at the very tail of longer meows
-        oscVoice.frequency.setValueAtTime(freq, startTime + duration * 0.72);
-        oscVoice.frequency.exponentialRampToValueAtTime(freq * 0.975, startTime + duration);
+    // Smoothly fade out volume near the end of the clip so it never cuts sharply
+    function fadeOutAudio(audioEl, fadeMs) {
+      const startVol = audioEl.volume;
+      const startTime = performance.now();
+      function step(now) {
+        const ratio = Math.min(1, (now - startTime) / fadeMs);
+        audioEl.volume = Math.max(0, startVol * (1 - ratio));
+        if (ratio < 1 && !audioEl.paused) {
+          window.requestAnimationFrame(step);
+        } else {
+          audioEl.pause();
+          audioEl.volume = startVol;
+        }
       }
-
-      oscSoft.type = "triangle";
-      oscSoft.frequency.setValueAtTime(freq * 0.96, startTime);
-      oscSoft.frequency.exponentialRampToValueAtTime(freq, startTime + Math.min(0.06, duration * 0.25));
-
-      // Sweeping resonant vowel formant mimics a sweet cat "me-ow"
-      formant.type = "bandpass";
-      formant.Q.setValueAtTime(3.2, startTime);
-      const startFormant = Math.max(650, Math.min(1800, freq * 1.45));
-      const peakFormant = Math.max(1050, Math.min(2450, freq * 2.5));
-      const endFormant = Math.max(700, Math.min(1600, freq * 1.6));
-      formant.frequency.setValueAtTime(startFormant, startTime);
-      formant.frequency.exponentialRampToValueAtTime(peakFormant, startTime + Math.min(0.09, duration * 0.32));
-      formant.frequency.exponentialRampToValueAtTime(endFormant, startTime + duration);
-
-      // Warm lowpass layer keeps the melody clear and gentle
-      bodyWarmth.type = "lowpass";
-      bodyWarmth.frequency.setValueAtTime(1450, startTime);
-
-      voiceGain.gain.setValueAtTime(0.55, startTime);
-      softGain.gain.setValueAtTime(0.45, startTime);
-
-      // Gentle vocal envelope
-      const attack = Math.min(0.032, duration * 0.2);
-      const releaseStart = Math.max(startTime + attack, startTime + duration - 0.06);
-      env.gain.setValueAtTime(0.0001, startTime);
-      env.gain.linearRampToValueAtTime(volume, startTime + attack);
-      env.gain.setValueAtTime(volume * 0.85, releaseStart);
-      env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.04);
-
-      oscVoice.connect(formant);
-      formant.connect(voiceGain);
-      voiceGain.connect(env);
-
-      oscSoft.connect(bodyWarmth);
-      bodyWarmth.connect(softGain);
-      softGain.connect(env);
-
-      env.connect(dest);
-
-      oscVoice.start(startTime);
-      oscSoft.start(startTime);
-      oscVoice.stop(startTime + duration + 0.07);
-      oscSoft.stop(startTime + duration + 0.07);
-    }
-
-    // Soft sleigh-bell shimmer accent on the beat
-    function playSoftBell(ctx, dest, startTime) {
-      const osc = ctx.createOscillator();
-      const env = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(2637, startTime); // Delicate high E7 chime
-      env.gain.setValueAtTime(0.0001, startTime);
-      env.gain.linearRampToValueAtTime(0.025, startTime + 0.006);
-      env.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.16);
-      osc.connect(env);
-      env.connect(dest);
-      osc.start(startTime);
-      osc.stop(startTime + 0.19);
+      window.requestAnimationFrame(step);
     }
 
     // Called synchronously inside the Gift Box tap event (unlocks audio on iPhone!)
-    function startJingleBells(leadInSec, callbacks) {
-      const totalSongSec = 32 * BEAT; // ~11.29 seconds
+    function startJingleBells(callbacks) {
+      const audioEl = document.getElementById("cats-audio");
+      const startSec = Number(CONFIG.SINGING_CATS.audioStartSec || 0);
+      const durationSec = Number(CONFIG.SINGING_CATS.audioDurationSec || 11.1);
+      const totalMs = Math.round(durationSec * 1000);
+      let completed = false;
 
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) {
-          if (!audioCtx) {
-            audioCtx = new AudioCtx();
-          }
-          if (audioCtx.state === "suspended") {
-            audioCtx.resume();
-          }
-
-          // Play an inaudible 1-sample buffer immediately to unlock iOS Safari audio
-          const unlockBuffer = audioCtx.createBuffer(1, 1, 22050);
-          const unlockSource = audioCtx.createBufferSource();
-          unlockSource.buffer = unlockBuffer;
-          unlockSource.connect(audioCtx.destination);
-          unlockSource.start(0);
-
-          // Master soft output gain so audio is warm and pleasant on phone speakers
-          const masterGain = audioCtx.createGain();
-          masterGain.gain.setValueAtTime(0.82, audioCtx.currentTime);
-          masterGain.connect(audioCtx.destination);
-
-          const startAt = audioCtx.currentTime + leadInSec;
-
-          // Schedule guitar chords
-          CHORDS.forEach(function (chord) {
-            playGuitarChord(audioCtx, masterGain, chord, startAt + chord.beat * BEAT);
-          });
-
-          // Schedule gentle sleigh-bell sparkles every 2 beats
-          for (let b = 0; b <= 28; b += 2) {
-            playSoftBell(audioCtx, masterGain, startAt + b * BEAT);
-          }
-
-          // Schedule cute meow melody notes
-          MELODY.forEach(function (note) {
-            const noteStart = startAt + note.beat * BEAT;
-            const noteDur = note.dur * BEAT;
-            playMeowNote(audioCtx, masterGain, note.freq, noteStart, noteDur, 0.16);
-
-            // Joyful 3-cat harmony chord on the final "sleigh!"
-            if (note.harmony) {
-              note.harmony.forEach(function (hFreq) {
-                playMeowNote(audioCtx, masterGain, hFreq, noteStart, noteDur, 0.085);
-              });
-            }
-          });
-        }
-      } catch (err) {
-        // Keep the visual concert running smoothly even if a browser blocks audio
+      function finishConcert() {
+        if (completed) return;
+        completed = true;
+        if (callbacks && callbacks.onMouthChange) callbacks.onMouthChange(false);
+        if (callbacks && callbacks.onComplete) callbacks.onComplete();
       }
 
-      // Sync cat mouth openings with every melody note
-      const leadInMs = leadInSec * 1000;
-      MELODY.forEach(function (note) {
-        const openAtMs = leadInMs + note.beat * BEAT * 1000;
-        const closeAtMs = openAtMs + Math.max(90, note.dur * BEAT * 1000 - 45);
+      if (audioEl) {
+        try {
+          if (!audioEl.src) {
+            audioEl.src = CONFIG.SINGING_CATS.audioSrc;
+          }
+          audioEl.volume = 1;
+          if (startSec > 0) {
+            audioEl.currentTime = startSec;
+          } else {
+            audioEl.currentTime = 0;
+          }
+          // Play immediately inside the tap gesture so iOS Safari allows audio
+          const playPromise = audioEl.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(function () {
+              // Keep lyrics and cat animation running smoothly even if audio is muted
+            });
+          }
+
+          // Smooth fade-out during the last 0.45s of the clip
+          schedule(function () {
+            if (!audioEl.paused) {
+              fadeOutAudio(audioEl, 450);
+            }
+          }, Math.max(500, totalMs - 450));
+
+          audioEl.addEventListener(
+            "ended",
+            function () {
+              schedule(finishConcert, 350);
+            },
+            { once: true }
+          );
+        } catch (err) {
+          // Visual animation continues cleanly if browser blocks playback
+        }
+      }
+
+      // Sync cat mouth openings with the real Jingle Bells rhythm
+      MOUTH_PULSES.forEach(function (pulse) {
+        const openAtMs = Math.round(pulse.t * 1000);
+        const closeAtMs = Math.round((pulse.t + pulse.d) * 1000);
         schedule(function () {
           if (callbacks && callbacks.onMouthChange) callbacks.onMouthChange(true);
         }, openAtMs);
@@ -563,23 +392,21 @@
         }, closeAtMs);
       });
 
-      // Sync lyric lines with the exact beat timestamps from config.js
+      // Sync lyrics directly to the song timestamps from config.js
       CONFIG.SINGING_CATS.lyrics.forEach(function (line) {
-        const showAtMs = leadInMs + line.startBeat * BEAT * 1000;
         schedule(function () {
           if (callbacks && callbacks.onLyric) callbacks.onLyric(line.text);
-        }, showAtMs);
+        }, Math.round(line.startSec * 1000));
       });
 
-      // Notify when the half-chorus concert is done (~11.3s + cozy beat)
-      schedule(function () {
-        if (callbacks && callbacks.onComplete) callbacks.onComplete();
-      }, leadInMs + totalSongSec * 1000 + 650);
+      // Transition neatly to Screen 4 right after the ~11s chorus ends
+      schedule(finishConcert, totalMs + 450);
 
-      return totalSongSec * 1000;
+      return totalMs;
     }
 
     return {
+      prepareAudio: prepareAudio,
       startJingleBells: startJingleBells,
     };
   })();
@@ -701,9 +528,8 @@
       const rect = giftBtn.getBoundingClientRect();
       fx.burstSparkles(rect.left + rect.width * 0.5, rect.top + rect.height * 0.42);
 
-      // 2) Start Web Audio immediately inside this user tap so it works on iPhone
-      const leadInSec = 0.55;
-      const songDurationMs = musicEngine.startJingleBells(leadInSec, {
+      // 2) Start the real MP3 song right inside this user tap so it works on iPhone
+      const songDurationMs = musicEngine.startJingleBells({
         onMouthChange: function (isOpen) {
           catUnits.forEach(function (cat) {
             cat.classList.toggle("singing-open", isOpen);
@@ -728,13 +554,14 @@
         showScreen("screen-cats");
         catsStage.classList.add("cats-entered");
 
-        // Smooth golden progress bar across the ~11.3s mini-concert
+        // Smooth golden progress bar across the remaining song duration
+        const remainingMs = Math.max(1000, songDurationMs - 450);
         progressFill.style.transition = "none";
-        progressFill.style.width = "0%";
+        progressFill.style.width = "4%";
         void progressFill.offsetWidth;
-        progressFill.style.transition = "width " + Math.round(songDurationMs) + "ms linear";
+        progressFill.style.transition = "width " + Math.round(remainingMs) + "ms linear";
         progressFill.style.width = "100%";
-      }, 480);
+      }, 450);
     });
   }
 
@@ -913,6 +740,7 @@
   // --------------------------------------------------------------------------
   function init() {
     populateConfigText();
+    musicEngine.prepareAudio();
     initSnow();
     setupInvitation();
     setupGiftBoxAndCats();
